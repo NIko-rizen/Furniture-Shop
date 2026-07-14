@@ -1,0 +1,96 @@
+@model AdminProductListViewModel
+@{
+    ViewData["Title"] = "商品一覧";
+}
+
+<div class="admin-products">
+    <div class="admin-page-header">
+        <h1 class="admin-page-title">商品一覧</h1>
+        <a asp-action="Add" class="btn btn-primary">商品を追加</a>
+    </div>
+
+    @if (TempData["Success"] is string successMsg)
+    {
+        <div class="admin-alert admin-alert--success">@successMsg</div>
+    }
+    @if (TempData["Error"] is string errorMsg)
+    {
+        <div class="admin-alert admin-alert--error">@errorMsg</div>
+    }
+
+    @if (Model.Products.Count == 0)
+    {
+        <div class="admin-empty">
+            <p>まだ商品がありません。</p>
+            <a asp-action="Add" class="btn btn-primary">最初の商品を追加</a>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>商品名</th>
+                        <th>カテゴリ</th>
+                        <th>価格</th>
+                        <th>在庫</th>
+                        <th>ステータス</th>
+                        <th>おすすめ</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in Model.Products)
+                    {
+                        <tr>
+                            <td class="admin-table__image-cell">
+                                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                {
+                                    <img src="@product.ImageUrl" alt="" loading="lazy" class="admin-table__thumb" />
+                                }
+                            </td>
+                            <td class="admin-table__name">@product.Name</td>
+                            <td>@product.CategoryName</td>
+                            <td>@product.Price.ToString("C")</td>
+                            <td>
+                                @if (product.Stock == 0)
+                                {
+                                    <span class="status-pill status-pill--declined">在庫切れ</span>
+                                }
+                                else if (product.Stock < 5)
+                                {
+                                    <span class="status-pill status-pill--pending">残り @product.Stock</span>
+                                }
+                                else
+                                {
+                                    <span>@product.Stock</span>
+                                }
+                            </td>
+                            <td>
+                                @if (product.IsActive)
+                                {
+                                    <span class="status-pill status-pill--confirmed">公開中</span>
+                                }
+                                else
+                                {
+                                    <span class="status-pill status-pill--declined">非公開</span>
+                                }
+                            </td>
+                            <td>
+                                @if (product.IsFeatured)
+                                {
+                                    <span class="status-pill status-pill--confirmed">おすすめ</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@product.Id" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.8125rem;">編集</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

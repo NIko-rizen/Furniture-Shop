@@ -1,0 +1,58 @@
+@model OrderConfirmationViewModel
+@{
+    ViewData["Title"] = "注文完了";
+}
+
+<div class="order-confirmation">
+    <div class="order-confirmation__hero">
+        <h1 class="order-confirmation__heading">ありがとうございます、@Model.CustomerName 様！</h1>
+        <p class="order-confirmation__subtitle">ご注文を受け付けました。現在確認中です。</p>
+    </div>
+
+    <div class="order-confirmation__details">
+        <div class="order-confirmation__section">
+            <h2 class="order-confirmation__section-title">注文番号 #@Model.Id</h2>
+            <p class="order-confirmation__date">@Model.CreatedAt.ToString("yyyy年M月d日") に注文</p>
+        </div>
+
+        <div class="order-confirmation__section">
+            <h3 class="order-confirmation__label">配送情報</h3>
+            <p class="order-confirmation__text">@Model.CustomerName</p>
+            <p class="order-confirmation__text">@Model.Email</p>
+            <p class="order-confirmation__text">@Model.Phone</p>
+            <p class="order-confirmation__text">@Model.DeliveryAddress</p>
+            <p class="order-confirmation__text">希望配送日：@Model.RequestedDeliveryDate.ToString("yyyy年M月d日")@(Model.DeliveryTimeSlotDisplay is not null ? $" — {Model.DeliveryTimeSlotDisplay}" : "")</p>
+        </div>
+
+        <div class="order-confirmation__section">
+            <h3 class="order-confirmation__label">商品</h3>
+            <div class="order-confirmation__items">
+                <div class="order-confirmation__items-header">
+                    <span>商品</span>
+                    <span>数量</span>
+                    <span>価格</span>
+                    <span>小計</span>
+                </div>
+                @foreach (var item in Model.Items)
+                {
+                    <div class="order-confirmation__items-row">
+                        <span>@item.ProductName</span>
+                        <span>@item.Quantity</span>
+                        <span>@item.PriceAtOrder.ToString("C2")</span>
+                        <span>@item.LineTotal.ToString("C2")</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="order-confirmation__total">
+            <span>合計</span>
+            <span>@Model.Total.ToString("C2")</span>
+        </div>
+
+        <div class="order-confirmation__actions">
+            <a asp-controller="Order" asp-action="Tracking" class="btn btn-secondary">注文を追跡する</a>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline">買い物を続ける</a>
+        </div>
+    </div>
+</div>

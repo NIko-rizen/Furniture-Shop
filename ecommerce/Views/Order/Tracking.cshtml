@@ -1,0 +1,98 @@
+@using ecommerce.Models.Entities
+@model OrderTrackingViewModel
+@{
+    ViewData["Title"] = "注文を追跡";
+}
+
+<div class="order-tracking">
+    <h1 class="section-heading">注文を追跡する</h1>
+
+    <form asp-controller="Order" asp-action="Tracking" method="post" class="order-tracking__form">
+        <div class="order-tracking__fields">
+            <div class="order-tracking__field">
+                <label asp-for="OrderId" class="order-tracking__label"></label>
+                <input asp-for="OrderId" class="order-tracking__input" type="number" />
+                <span asp-validation-for="OrderId" class="order-tracking__error"></span>
+            </div>
+            <div class="order-tracking__field">
+                <label asp-for="Email" class="order-tracking__label"></label>
+                <input asp-for="Email" class="order-tracking__input" type="email" />
+                <span asp-validation-for="Email" class="order-tracking__error"></span>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary order-tracking__submit">注文を検索</button>
+    </form>
+
+    @if (Model.HasSearched)
+    {
+        if (Model.IsFound)
+        {
+            <div class="order-tracking__result">
+                <div class="order-tracking__result-header">
+                    <h2 class="order-tracking__result-id">注文番号 #@Model.OrderId</h2>
+                    <span class="status-pill status-pill--@(Model.Status == OrderStatus.Pending ? "pending" : Model.Status == OrderStatus.Declined ? "declined" : "confirmed")">
+                        @Model.StatusDisplay
+                    </span>
+                </div>
+
+                <p class="order-tracking__result-date">@Model.CreatedAt.ToString("yyyy年M月d日") に注文</p>
+
+                @if (Model.Status == OrderStatus.Declined && !string.IsNullOrEmpty(Model.DeclineReason))
+                {
+                    <div class="order-tracking__declined">
+                        <strong>理由：</strong> @Model.DeclineReason
+                    </div>
+                }
+
+                <div class="order-tracking__result-details">
+                    <div class="order-tracking__detail">
+                        <span class="order-tracking__detail-label">お客様</span>
+                        <span class="order-tracking__detail-value">@Model.CustomerName</span>
+                    </div>
+                    <div class="order-tracking__detail">
+                        <span class="order-tracking__detail-label">配送先住所</span>
+                        <span class="order-tracking__detail-value">@Model.DeliveryAddress</span>
+                    </div>
+                    <div class="order-tracking__detail">
+                        <span class="order-tracking__detail-label">希望配送日</span>
+                        <span class="order-tracking__detail-value">@Model.RequestedDeliveryDate.ToString("yyyy年M月d日")@(Model.DeliveryTimeSlotDisplay is not null ? $" — {Model.DeliveryTimeSlotDisplay}" : "")</span>
+                    </div>
+                </div>
+
+                <h3 class="order-tracking__items-heading">商品</h3>
+                <div class="order-tracking__items">
+                    <div class="order-tracking__items-header">
+                        <span>商品</span>
+                        <span>数量</span>
+                        <span>価格</span>
+                        <span>小計</span>
+                    </div>
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="order-tracking__items-row">
+                            <span>@item.ProductName</span>
+                            <span>@item.Quantity</span>
+                            <span>@item.PriceAtOrder.ToString("C2")</span>
+                            <span>@item.LineTotal.ToString("C2")</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="order-tracking__total">
+                    <span>合計</span>
+                    <span>@Model.Total.ToString("C2")</span>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="order-tracking__not-found">
+                <p>その注文IDとメールアドレスに一致する注文が見つかりませんでした。</p>
+            </div>
+        }
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

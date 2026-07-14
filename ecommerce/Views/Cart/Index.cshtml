@@ -1,0 +1,154 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "カート";
+}
+
+<h1 class="section-heading">カート</h1>
+
+@if (TempData["CartMessage"] is string message)
+{
+    <div class="cart-alert">@message</div>
+}
+
+@if (Model.Items.Count == 0)
+{
+    <div class="cart-empty">
+        <p class="cart-empty__message">カートは空です。</p>
+        <a asp-controller="Collections" asp-action="Index" class="btn btn-primary">コレクションを見る</a>
+    </div>
+}
+else
+{
+    <div class="cart-layout">
+        <div class="cart-items">
+            <div class="cart-header">
+                <span class="cart-header__product">商品</span>
+                <span class="cart-header__price">価格</span>
+                <span class="cart-header__quantity">数量</span>
+                <span class="cart-header__total">小計</span>
+                <span class="cart-header__remove"></span>
+            </div>
+
+            @foreach (var item in Model.Items)
+            {
+                <div class="cart-row">
+                    <div class="cart-row__product">
+                        <div class="cart-row__image">
+                            @if (item.ImageUrl != null)
+                            {
+                                <img src="@item.ImageUrl" alt="@item.Name" loading="lazy" width="80" height="80" />
+                            }
+                            else
+                            {
+                                <div class="cart-row__placeholder">@item.Name[0]</div>
+                            }
+                        </div>
+                        <a asp-controller="Product" asp-action="Detail" asp-route-id="@item.ProductId" class="cart-row__name">
+                            @item.Name
+                        </a>
+                    </div>
+                    <div class="cart-row__price">@item.Price.ToString("C2")</div>
+                    <div class="cart-row__quantity">
+                        <form asp-controller="Cart" asp-action="Update" method="post" class="cart-row__quantity-form">
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <button type="button" class="cart-row__qty-btn">−</button>
+                            <input type="number" name="quantity" value="@item.Quantity" min="1" class="cart-row__qty-input"
+                                   onchange="this.form.submit()" />
+                            <button type="button" class="cart-row__qty-btn">+</button>
+                        </form>
+                    </div>
+                    <div class="cart-row__total">@item.LineTotal.ToString("C2")</div>
+                    <div class="cart-row__remove">
+                        <form asp-controller="Cart" asp-action="Remove" method="post">
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <button type="submit" class="cart-row__remove-btn">&times;</button>
+                        </form>
+                    </div>
+                </div>
+            }
+
+            <form asp-controller="Cart" asp-action="Clear" method="post" class="cart-clear-form">
+                <button type="submit" class="btn btn-outline">カートを空にする</button>
+            </form>
+        </div>
+
+        <aside class="cart-summary">
+            <h2 class="cart-summary__heading">注文サマリー</h2>
+            <div class="cart-summary__row">
+                <span>小計</span>
+                <span>@Model.Subtotal.ToString("C2")</span>
+            </div>
+            <div class="cart-summary__row cart-summary__row--shipping">
+                <span>配送料</span>
+                <span>チェックアウト時に計算</span>
+            </div>
+            <div class="cart-summary__divider"></div>
+            <div class="cart-summary__row cart-summary__row--total">
+                <span>合計</span>
+                <span>@Model.Subtotal.ToString("C2")</span>
+            </div>
+            <form asp-controller="Checkout" asp-action="Index" method="get">
+                <button type="submit" class="btn btn-primary cart-summary__checkout">
+                    チェックアウトに進む
+                </button>
+            </form>
+        </aside>
+    </div>
+
+    @if (Model.UnavailableItems.Count > 0)
+    {
+        <div class="unavailable-section" style="margin-top: 3rem;">
+            <h2 class="section-heading mb-3">ご利用いただけない商品 (@Model.UnavailableItems.Count)</h2>
+
+            @foreach (var item in Model.UnavailableItems)
+            {
+                <div class="unavailable-card" style="opacity: 0.7; background: #f5f5f5; border: 1px solid #ddd; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center;">
+                    <div style="width: 80px; height: 80px; flex-shrink: 0;">
+                        @if (item.ImageUrl != null)
+                        {
+                            <img src="@item.ImageUrl" alt="@item.Name" style="width: 100%; height: 100%; object-fit: cover; filter: saturate(0.5);" loading="lazy" />
+                        }
+                        else
+                        {
+                            <div class="cart-row__placeholder">@item.Name[0]</div>
+                        }
+                    </div>
+                    <div style="flex: 1;">
+                        <span style="display: inline-block; background: #dc3545; color: #fff; font-size: 0.75rem; padding: 2px 6px; border-radius: 3px;">在庫切れ</span>
+                        <p style="margin: 0.25rem 0; font-weight: 600;">@item.Name</p>
+                        <p style="margin: 0; color: #666; font-size: 0.9rem;">@item.Price.ToString("C2")</p>
+                        <p style="margin: 0.25rem 0 0; color: #888; font-size: 0.85rem;">
+                            こちらのユニークな中古商品は既に販売済みのため、ご購入いただけません。
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; flex-shrink: 0;">
+                        <form asp-controller="Cart" asp-action="Remove" method="post">
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <button type="submit" class="btn btn-outline" style="font-size: 0.85rem; padding: 0.4rem 0.75rem;">削除する</button>
+                        </form>
+                        <a asp-controller="Product" asp-action="Detail" asp-route-id="@item.ProductId" class="btn btn-outline" style="font-size: 0.85rem; padding: 0.4rem 0.75rem;">
+                            類似商品を探す
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.cart-row__qty-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const form = this.closest('.cart-row__quantity-form');
+                const input = form.querySelector('input[name=quantity]');
+                if (this.textContent.trim() === '−') {
+                    if (parseInt(input.value) > 1) input.value = parseInt(input.value) - 1;
+                } else {
+                    input.value = parseInt(input.value) + 1;
+                }
+                form.submit();
+            });
+        });
+    </script>
+}

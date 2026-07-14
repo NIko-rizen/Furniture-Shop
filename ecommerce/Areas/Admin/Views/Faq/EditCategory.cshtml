@@ -1,0 +1,29 @@
+@model FaqCategory
+@{
+    ViewData["Title"] = "カテゴリを編集";
+}
+
+<div class="admin-form-page">
+    <h1 class="admin-page-title">カテゴリを編集</h1>
+
+    <form asp-action="EditCategory" method="post" class="admin-form">
+        <input asp-for="Id" type="hidden" />
+
+        <div asp-validation-summary="ModelOnly" class="admin-form__validation"></div>
+
+        <div class="admin-form__group">
+            <label asp-for="Name" class="admin-form__label"></label>
+            <input asp-for="Name" class="admin-form__input" maxlength="100" />
+            <span asp-validation-for="Name" class="admin-form__error"></span>
+        </div>
+
+        <div class="admin-form__actions">
+            <button type="submit" class="btn btn-primary">保存</button>
+            <a asp-action="Index" class="btn btn-secondary">キャンセル</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

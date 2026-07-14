@@ -1,0 +1,383 @@
+@model ScheduleCalendarViewModel
+@using ecommerce.Models.Enums
+@{
+    ViewData["Title"] = "配送スケジュール";
+    var weekDays = new[] { "日", "月", "火", "水", "木", "金", "土" };
+    var weeks = Model.Days.Chunk(7).ToList();
+}
+
+<div class="admin-page-header">
+    <div>
+        <h1 class="admin-page-title">配送スケジュール</h1>
+        <p class="admin-page-subtitle">顧客の配送可能日を管理します</p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+        <a asp-action="Index" class="btn btn-secondary">時間枠管理</a>
+        <button type="button" class="btn btn-primary" id="bulkEditBtn">一括編集</button>
+    </div>
+</div>
+
+@if (TempData["Success"] is string successMsg)
+{
+    <div class="admin-alert admin-alert--success">@successMsg</div>
+}
+
+<div class="schedule-layout">
+    <div class="schedule-calendar-panel">
+        <div class="schedule-nav">
+            <a asp-action="Calendar" asp-route-year="@(Model.Month == 1 ? Model.Year - 1 : Model.Year)" asp-route-month="@(Model.Month == 1 ? 12 : Model.Month - 1)" class="btn btn-outline">&larr; 前月</a>
+            <h2 class="schedule-nav__title">@Model.MonthName</h2>
+            <a asp-action="Calendar" asp-route-year="@(Model.Month == 12 ? Model.Year + 1 : Model.Year)" asp-route-month="@(Model.Month == 12 ? 1 : Model.Month + 1)" class="btn btn-outline">翌月 &rarr;</a>
+        </div>
+
+        <div class="schedule-month-grid">
+            <div class="schedule-month-grid__header">
+                @foreach (var day in weekDays)
+                {
+                    <div class="schedule-month-grid__weekday">@day</div>
+                }
+            </div>
+            @foreach (var week in weeks)
+            {
+                <div class="schedule-month-grid__week">
+                    @foreach (var day in week)
+                    {
+                        var statusClass = day.Status switch
+                        {
+                            DayStatus.FullyAvailable => "schedule-day--available",
+                            DayStatus.PartiallyAvailable => "schedule-day--partial",
+                            DayStatus.FullyBlocked => "schedule-day--blocked",
+                            _ => "schedule-day--past"
+                        };
+                        var selectedClass = day.IsSelected ? "schedule-day--selected" : "";
+                        <a asp-action="Calendar"
+                           asp-route-year="@Model.Year"
+                           asp-route-month="@Model.Month"
+                           asp-route-selectedDate="@day.Date.ToString("yyyy-MM-dd")"
+                           class="schedule-day @statusClass @selectedClass @(day.IsCurrentMonth ? "" : "schedule-day--other-month") @(day.IsToday ? "schedule-day--today" : "")">
+                            <span class="schedule-day__number">@day.DayNumber</span>
+                            <span class="schedule-day__dot"></span>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="schedule-legend">
+            <span class="schedule-legend__item"><span class="schedule-legend__dot schedule-legend__dot--available"></span> 全て利用可能</span>
+            <span class="schedule-legend__item"><span class="schedule-legend__dot schedule-legend__dot--partial"></span> 一部利用可能</span>
+            <span class="schedule-legend__item"><span class="schedule-legend__dot schedule-legend__dot--blocked"></span> 全て不可</span>
+            <span class="schedule-legend__item"><span class="schedule-legend__dot schedule-legend__dot--past"></span> 過去の日付</span>
+        </div>
+    </div>
+
+    <div class="schedule-detail-panel" id="scheduleDetailPanel">
+        @if (Model.SelectedDate is not null)
+        {
+            <partial name="_DateDetail" model="Model.SelectedDate" />
+        }
+        else
+        {
+            <div class="schedule-detail-panel__empty">
+                <p>カレンダーから日付を選択して、配達時間枠を管理します。</p>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="schedule-modal-overlay" id="bulkEditOverlay" style="display: none;">
+    <div class="schedule-modal">
+        <div class="schedule-modal__header">
+            <h2>一括編集</h2>
+            <button type="button" class="schedule-modal__close" id="bulkEditClose">&times;</button>
+        </div>
+        <form id="bulkEditForm" class="admin-form">
+            <div class="admin-form__row">
+                <div class="admin-form__group">
+                    <label class="admin-form__label">開始日</label>
+                    <input type="date" name="fromDate" class="admin-form__input" required />
+                </div>
+                <div class="admin-form__group">
+                    <label class="admin-form__label">終了日</label>
+                    <input type="date" name="toDate" class="admin-form__input" required />
+                </div>
+            </div>
+            <div class="admin-form__group">
+                <label class="admin-form__label">時間枠</label>
+                <div id="bulkSlotList">
+                    @foreach (var slot in Model.TimeSlots)
+                    {
+                        <label class="admin-form__checkbox-label" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
+                            <input type="checkbox" name="slotIds" value="@slot.Id" class="admin-form__checkbox" checked />
+                            <span>@slot.Name (@slot.StartTime.ToString(@"hh\:mm") - @slot.EndTime.ToString(@"hh\:mm"))</span>
+                        </label>
+                    }
+                </div>
+            </div>
+            <div class="admin-form__group">
+                <label class="admin-form__label">アクション</label>
+                <div style="display: flex; gap: 1rem;">
+                    <label class="admin-form__checkbox-label">
+                        <input type="radio" name="block" value="true" class="admin-form__radio" checked /> 不可
+                    </label>
+                    <label class="admin-form__checkbox-label">
+                        <input type="radio" name="block" value="false" class="admin-form__radio" /> 可
+                    </label>
+                </div>
+            </div>
+            <div class="admin-form__actions">
+                <button type="button" class="btn btn-outline" id="bulkEditCancel">キャンセル</button>
+                <button type="submit" class="btn btn-primary">適用</button>
+            </div>
+        </form>
+        <div class="schedule-modal__message" id="bulkEditMessage"></div>
+    </div>
+</div>
+
+<style>
+    .schedule-layout {
+        display: flex;
+        gap: 2rem;
+        align-items: flex-start;
+        margin-top: 1.5rem;
+    }
+
+    .schedule-calendar-panel {
+        flex: 0 0 auto;
+        width: 420px;
+        background: var(--white);
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        border: 1px solid var(--border);
+    }
+
+    .schedule-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.25rem;
+    }
+
+    .schedule-nav__title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0;
+        color: var(--text-primary);
+    }
+
+    .schedule-month-grid__header {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 2px;
+        margin-bottom: 4px;
+    }
+
+    .schedule-month-grid__weekday {
+        text-align: center;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        padding: 0.25rem 0;
+        text-transform: uppercase;
+    }
+
+    .schedule-month-grid__week {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 2px;
+    }
+
+    .schedule-day {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0.35rem 0;
+        border-radius: 8px;
+        text-decoration: none;
+        color: var(--text-primary);
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: background 0.15s, box-shadow 0.15s;
+        min-height: 44px;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .schedule-day:hover {
+        background: var(--bg-soft-sage);
+        text-decoration: none;
+        color: var(--text-primary);
+    }
+
+    .schedule-day--selected {
+        box-shadow: 0 0 0 2px var(--accent-sage);
+        background: var(--bg-soft-sage);
+    }
+
+    .schedule-day--today .schedule-day__number {
+        font-weight: 700;
+        color: var(--accent-sage);
+    }
+
+    .schedule-day--other-month {
+        opacity: 0.3;
+    }
+
+    .schedule-day--past {
+        opacity: 0.5;
+        cursor: default;
+    }
+
+    .schedule-day--past:hover {
+        background: transparent;
+    }
+
+    .schedule-day__dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        margin-top: 3px;
+        display: block;
+    }
+
+    .schedule-day--available .schedule-day__dot {
+        background: #4CAF50;
+    }
+
+    .schedule-day--partial .schedule-day__dot {
+        background: #FF9800;
+    }
+
+    .schedule-day--blocked .schedule-day__dot {
+        background: #F44336;
+    }
+
+    .schedule-day--past .schedule-day__dot {
+        background: #BDBDBD;
+    }
+
+    .schedule-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border);
+    }
+
+    .schedule-legend__item {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+    }
+
+    .schedule-legend__dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .schedule-legend__dot--available { background: #4CAF50; }
+    .schedule-legend__dot--partial { background: #FF9800; }
+    .schedule-legend__dot--blocked { background: #F44336; }
+    .schedule-legend__dot--past { background: #BDBDBD; }
+
+    .schedule-detail-panel {
+        flex: 1;
+        min-width: 0;
+        background: var(--white);
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        border: 1px solid var(--border);
+        min-height: 400px;
+    }
+
+    .schedule-detail-panel__empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        min-height: 300px;
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        text-align: center;
+    }
+
+    .schedule-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+    }
+
+    .schedule-modal {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 2rem;
+        width: 480px;
+        max-width: 90vw;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    }
+
+    .schedule-modal__header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .schedule-modal__header h2 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .schedule-modal__close {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--text-secondary);
+        padding: 0;
+        line-height: 1;
+    }
+
+    .schedule-modal__close:hover {
+        color: var(--text-primary);
+    }
+
+    .schedule-modal__message {
+        margin-top: 1rem;
+        padding: 0.75rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        display: none;
+    }
+
+    .schedule-modal__message--error {
+        display: block;
+        background: var(--bg-danger);
+        color: var(--text-danger);
+    }
+
+    .schedule-modal__message--success {
+        display: block;
+        background: var(--bg-success);
+        color: var(--text-success);
+    }
+</style>
+
+<form id="antiForgeryForm" style="display:none;">@Html.AntiForgeryToken()</form>
+
+<script src="~/js/admin-schedule.js" asp-append-version="true"></script>

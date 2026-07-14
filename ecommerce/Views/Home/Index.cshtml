@@ -1,0 +1,272 @@
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "ホーム";
+}
+
+@* 1. Hero Section *@
+<section class="hero hero--v2">
+    <div class="hero--v2__inner">
+        <div class="hero--v2__content">
+            <h1 class="hero--v2__headline">家のようにくつろげる家具</h1>
+            <p class="hero--v2__subtitle">一つひとつの部屋に合わせたこだわりの逸品 — 長く使えて、愛着が湧くデザイン。</p>
+            <div class="hero--v2__actions">
+                <a asp-controller="Collections" asp-action="Index" class="btn btn-primary">コレクションを見る</a>
+                <a asp-controller="Collections" asp-action="Index" class="btn btn-outline">もっと詳しく</a>
+            </div>
+            <div class="hero--v2__trust">
+                <span class="hero--v2__stars">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </span>
+                <span class="hero--v2__trust-text">2,000人以上のお客様に信頼されています</span>
+            </div>
+        </div>
+        <div class="hero--v2__visual">
+            <div class="hero--v2__image">
+                @if (!string.IsNullOrEmpty(Model.HeroImageUrl))
+                {
+                    <img src="@Model.HeroImageUrl" alt="ヒーロー" style="width:100%;height:100%;object-fit:cover;" />
+                }
+                else
+                {
+                    <div class="hero--v2__image-placeholder">
+                        <span>ライフスタイル画像</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@* 2. Feature Highlights *@
+<section class="features-bar">
+    <div class="container">
+        <div class="features-bar__grid">
+            <div class="features-bar__item">
+                <div class="features-bar__icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <div class="features-bar__text">
+                    <h3 class="features-bar__title">プレミアム素材</h3>
+                    <p class="features-bar__desc">無垢材と自然素材のファブリック</p>
+                </div>
+            </div>
+            <div class="features-bar__item">
+                <div class="features-bar__icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+                    </svg>
+                </div>
+                <div class="features-bar__text">
+                    <h3 class="features-bar__title">熟練の職人技</h3>
+                    <p class="features-bar__desc">熟練の職人が手掛ける逸品</p>
+                </div>
+            </div>
+            <div class="features-bar__item">
+                <div class="features-bar__icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                </div>
+                <div class="features-bar__text">
+                    <h3 class="features-bar__title">サステナブルデザイン</h3>
+                    <p class="features-bar__desc">環境に優しく、責任あるものづくり</p>
+                </div>
+            </div>
+            <div class="features-bar__item">
+                <div class="features-bar__icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+                    </svg>
+                </div>
+                <div class="features-bar__text">
+                    <h3 class="features-bar__title">迅速な配送と返品</h3>
+                    <p class="features-bar__desc">送料無料＆簡単返品</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* 3. Shop by Collection *@
+<section class="collections-v2">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-heading">コレクションから選ぶ</h2>
+            <p class="section-subtitle">厳選されたカテゴリーをご覧ください</p>
+        </div>
+        <div class="row g-4">
+            @foreach (var category in Model.Categories)
+            {
+                <div class="col-6 col-md-3">
+                    <a asp-controller="Collections" asp-action="Index" class="collection-card-v2">
+                        <div class="collection-card-v2__image">
+                            @if (!string.IsNullOrEmpty(category.ImageUrl))
+                            {
+                                <img src="@category.ImageUrl" alt="@category.Name" loading="lazy" width="1200" height="400" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;" />
+                            }
+                            else
+                            {
+                                <div class="collection-card-v2__placeholder">@category.Name[0]</div>
+                            }
+                            <div class="collection-card-v2__overlay"></div>
+                            <h3 class="collection-card-v2__title">@category.Name</h3>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@* 4. Featured Products *@
+<section class="featured-v2">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-heading">おすすめ商品</h2>
+            <p class="section-subtitle">あなたの家のために厳選したお気に入り</p>
+        </div>
+        <div class="product-grid-v2">
+            @foreach (var product in Model.FeaturedProducts)
+            {
+                <div class="card product-card-v2">
+                    <a asp-controller="Product" asp-action="Detail" asp-route-id="@product.Id" class="product-card-v2__image-link">
+                        <div class="product-card-v2__image">
+                            @if (!string.IsNullOrEmpty(product.ImageUrl))
+                            {
+                                <img src="@product.ImageUrl" alt="@product.Name" loading="lazy" width="600" height="600" />
+                            }
+                            else
+                            {
+                                <div class="product-card__placeholder">@product.Name[0]</div>
+                            }
+                        </div>
+                    </a>
+                    <div class="product-card-v2__body">
+                        <a asp-controller="Product" asp-action="Detail" asp-route-id="@product.Id" class="product-card-v2__name-link">
+                            <h3 class="product-card-v2__name">@product.Name</h3>
+                        </a>
+                        <p class="product-card-v2__price">¥@product.Price.ToString("N0")</p>
+                        <form asp-controller="Cart" asp-action="Add" method="post" class="product-card-v2__add-form">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <input type="hidden" name="quantity" value="1" />
+                            <button type="submit" class="btn btn-primary product-card-v2__add-btn" @(product.InStock ? "" : "disabled")>
+                                @(product.InStock ? "カートに入れる" : "在庫切れ")
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@* 5. Promotional Banner *@
+<section class="banner-v2">
+    <div class="container">
+        <div class="banner-v2__card">
+            <div class="banner-v2__bg">
+                @if (!string.IsNullOrEmpty(Model.BannerImageUrl))
+                {
+                    <img src="@Model.BannerImageUrl" alt="バナー" loading="lazy" width="1920" height="400" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;" />
+                }
+                else
+                {
+                    <div class="banner-v2__image-placeholder">
+                        <span>ライフスタイル画像</span>
+                    </div>
+                }
+                <div class="banner-v2__overlay"></div>
+            </div>
+            <div class="banner-v2__content">
+                <h2 class="banner-v2__heading">モダンリビングコレクション</h2>
+                <p class="banner-v2__text">洗練されたライン、時代を超えた魅力 — 空間を変える逸品たち。</p>
+                <a asp-controller="Collections" asp-action="Index" class="btn btn-primary">コレクションを購入</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+@* 7. Customer Testimonials *@
+<section class="testimonials-v2">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-heading">お客様の声</h2>
+            <p class="section-subtitle">実際の暮らしの中でのリアルなストーリー</p>
+        </div>
+        <div class="testimonials-v2__grid">
+            <div class="card testimonial-card">
+                <div class="testimonial-card__stars">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#d4a853"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#d4a853"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#d4a853"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#d4a853"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#d4a853"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <p class="testimonial-card__text">新しいソファの品質は期待をはるかに超えていました。ファブリックは美しく、フレームはしっかりしており、リビングルームがすっかり変わりました。</p>
+                <div class="testimonial-card__author">
+                    <div class="testimonial-card__avatar">S</div>
+                    <div class="testimonial-card__info">
+                        <p class="testimonial-card__name">サラ・ミッチェル</p>
+                        <p class="testimonial-card__location">ポートランド、オレゴン州</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card testimonial-card">
+                <div class="testimonial-card__stars">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#d4a853"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#d4a853"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#d4a853"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#d4a853"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#d4a853"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <p class="testimonial-card__text">注文は簡単で、配達も時間通りに届きました。ダイニングテーブルは見事で、我が家の中心的な存在です。</p>
+                <div class="testimonial-card__author">
+                    <div class="testimonial-card__avatar">J</div>
+                    <div class="testimonial-card__info">
+                        <p class="testimonial-card__name">ジェームズ・チェン</p>
+                        <p class="testimonial-card__location">オースティン、テキサス州</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card testimonial-card">
+                <div class="testimonial-card__stars">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#d4a853"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#d4a853"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#d4a853"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#d4a853"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#d4a853"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <p class="testimonial-card__text">オンラインで家具を注文するのは不安でしたが、カスタマーサービスチームがとても親切に対応してくれました。ベッドフレームは見事で頑丈です。</p>
+                <div class="testimonial-card__author">
+                    <div class="testimonial-card__avatar">E</div>
+                    <div class="testimonial-card__info">
+                        <p class="testimonial-card__name">エマ・ロドリゲス</p>
+                        <p class="testimonial-card__location">デンバー、コロラド州</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* 8. Newsletter *@
+<section class="newsletter-v2">
+    <div class="container">
+        <div class="newsletter-v2__card">
+            <h2 class="newsletter-v2__heading">インスピレーションを受け取る</h2>
+            <p class="newsletter-v2__text">新着商品や特別オファーをお届けします。</p>
+            <form class="newsletter-v2__form" method="post" action="#">
+                <input type="email" class="newsletter-v2__input" placeholder="メールアドレスを入力" required />
+                <button type="submit" class="btn btn-primary newsletter-v2__btn">登録する</button>
+            </form>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,65 @@
+@model AdminCollectionListViewModel
+@{
+    ViewData["Title"] = "コレクション一覧";
+}
+
+<div class="admin-collections">
+    <div class="admin-page-header">
+        <h1 class="admin-page-title">コレクション一覧</h1>
+        <a asp-action="Add" class="btn btn-primary">コレクションを追加</a>
+    </div>
+
+    @if (TempData["Success"] is string successMsg)
+    {
+        <div class="admin-alert admin-alert--success">@successMsg</div>
+    }
+    @if (TempData["Error"] is string errorMsg)
+    {
+        <div class="admin-alert admin-alert--error">@errorMsg</div>
+    }
+
+    @if (Model.Collections.Count == 0)
+    {
+        <div class="admin-empty">
+            <p>まだコレクションがありません。</p>
+            <a asp-action="Add" class="btn btn-primary">最初のコレクションを追加</a>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>画像</th>
+                        <th>コレクション名</th>
+                        <th>スラッグ</th>
+                        <th>説明</th>
+                        <th>商品数</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var collection in Model.Collections)
+                    {
+                        <tr>
+                            <td class="admin-table__image-cell">
+                                @if (!string.IsNullOrEmpty(collection.ImageUrl))
+                                {
+                                    <img src="@collection.ImageUrl" alt="" loading="lazy" class="admin-table__thumb" />
+                                }
+                            </td>
+                            <td class="admin-table__name">@collection.Name</td>
+                            <td><code>@collection.Slug</code></td>
+                            <td class="admin-table__desc">@collection.Description</td>
+                            <td>@collection.ProductCount</td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@collection.Id" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.8125rem;">編集</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

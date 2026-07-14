@@ -1,0 +1,75 @@
+@using ecommerce.Models.Entities
+@model AccountViewModel
+@{
+    ViewData["Title"] = "マイアカウント";
+}
+
+<section class="account-page">
+    <h1 class="section-heading">マイアカウント</h1>
+
+    <p class="account-greeting">おかえりなさい、@Model.FullName 様</p>
+    <p class="account-subtitle">ご注文の管理や購入履歴をご確認いただけます。</p>
+
+    <div class="account-summary">
+        <div class="account-summary__card">
+            <span class="account-summary__label">総注文数</span>
+            <span class="account-summary__value">@Model.TotalOrders</span>
+        </div>
+        <div class="account-summary__card">
+            <span class="account-summary__label">保留中の注文</span>
+            <span class="account-summary__value">@Model.PendingOrders</span>
+        </div>
+        <div class="account-summary__card">
+            <span class="account-summary__label">総支出額</span>
+            <span class="account-summary__value">@Model.TotalSpent.ToString("C2")</span>
+        </div>
+    </div>
+
+    @if (Model.Orders.Count == 0)
+    {
+        <div class="account-empty">
+            <p class="account-empty__message">まだ注文はありません。</p>
+            <a asp-controller="Collections" asp-action="Index" class="btn btn-primary">コレクションを見る</a>
+        </div>
+    }
+    else
+    {
+        <h2 class="account-orders-heading">注文履歴</h2>
+        <div class="account-orders">
+            <div class="account-orders__scroll">
+                <div class="account-orders__header">
+                    <span>注文番号</span>
+                    <span>日付</span>
+                    <span>商品数</span>
+                    <span>合計</span>
+                    <span>ステータス</span>
+                    <span></span>
+                </div>
+                @foreach (var order in Model.Orders)
+                {
+                    var pillClass = order.Status switch
+                    {
+                        OrderStatus.Pending => "pending",
+                        OrderStatus.Confirmed => "confirmed",
+                        OrderStatus.OutForDelivery => "out-for-delivery",
+                        OrderStatus.Delivered => "delivered",
+                        OrderStatus.Declined => "declined",
+                        _ => ""
+                    };
+                    <div class="account-orders__row">
+                        <span class="account-orders__id">#@order.Id</span>
+                        <span class="account-orders__date">@order.CreatedAt.ToString("MMM d, yyyy")</span>
+                        <span class="account-orders__count">@order.ItemCount</span>
+                        <span class="account-orders__total">@order.Total.ToString("C2")</span>
+                        <span>
+                            <span class="status-pill status-pill--@pillClass">
+                                @order.StatusDisplay
+                            </span>
+                        </span>
+                        <a asp-controller="Order" asp-action="Tracking" asp-route-orderId="@order.Id" asp-route-email="@Model.Email" class="btn btn-outline account-orders__link">詳細を見る</a>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</section>
