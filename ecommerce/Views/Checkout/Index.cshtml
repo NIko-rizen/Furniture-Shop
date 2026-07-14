@@ -1,0 +1,128 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "チェックアウト";
+}
+
+<h1 class="section-heading">チェックアウト</h1>
+
+@if (Model.NoAvailableDates)
+{
+    <div class="checkout-validation" role="alert" style="margin-bottom: 1.5rem; padding: 1rem; background: var(--bg-warning); color: var(--text-warning); border-radius: 8px;">
+        現在、ご利用可能な配送日がありません。後ほど再度ご確認ください。
+    </div>
+}
+
+<div class="checkout-layout">
+    <form asp-controller="Checkout" asp-action="Index" method="post" class="checkout-form" id="checkoutForm">
+        <div asp-validation-summary="ModelOnly" class="checkout-validation" role="alert"></div>
+
+        <div class="checkout-form__group">
+            <label asp-for="CustomerName" class="checkout-form__label"></label>
+            <input asp-for="CustomerName" class="checkout-form__input" />
+            <span asp-validation-for="CustomerName" class="checkout-form__error"></span>
+        </div>
+
+        <div class="checkout-form__group">
+            <label asp-for="Email" class="checkout-form__label"></label>
+            <input asp-for="Email" class="checkout-form__input" type="email" />
+            <span asp-validation-for="Email" class="checkout-form__error"></span>
+        </div>
+
+        <div class="checkout-form__group">
+            <label asp-for="Phone" class="checkout-form__label"></label>
+            <input asp-for="Phone" class="checkout-form__input" type="tel" />
+            <span asp-validation-for="Phone" class="checkout-form__error"></span>
+        </div>
+
+        <div class="checkout-form__group">
+            <label asp-for="DeliveryAddress" class="checkout-form__label"></label>
+            <textarea asp-for="DeliveryAddress" class="checkout-form__input checkout-form__textarea" rows="3"></textarea>
+            <span asp-validation-for="DeliveryAddress" class="checkout-form__error"></span>
+        </div>
+
+        <div class="checkout-form__group">
+            <label asp-for="RequestedDeliveryDate" class="checkout-form__label"></label>
+            <input asp-for="RequestedDeliveryDate" class="checkout-form__input" type="date"
+                   min="@Model.MinDeliveryDate.ToString("yyyy-MM-dd")" />
+            <span asp-validation-for="RequestedDeliveryDate" class="checkout-form__error"></span>
+            <span class="checkout-form__error" id="dateUnavailableMsg" style="display: none;">この日付は利用可能な時間枠がありません。</span>
+        </div>
+
+        <div class="checkout-form__group">
+            <label asp-for="DeliveryTimeSlotId" class="checkout-form__label"></label>
+            <select asp-for="DeliveryTimeSlotId" asp-items="Model.AvailableTimeSlots" class="checkout-form__input">
+                <option value="">-- 時間枠を選択 --</option>
+            </select>
+            <span asp-validation-for="DeliveryTimeSlotId" class="checkout-form__error"></span>
+        </div>
+
+        <h2 class="checkout-form__summary-heading">注文サマリー</h2>
+
+        <div class="checkout-summary">
+            @foreach (var item in Model.Items)
+            {
+                <div class="checkout-summary__row">
+                    <span class="checkout-summary__name">@item.Name &times; @item.Quantity</span>
+                    <span class="checkout-summary__price">@item.LineTotal.ToString("C2")</span>
+                </div>
+            }
+        </div>
+
+        <div class="checkout-summary__divider"></div>
+
+        <div class="checkout-summary__total">
+            <span>合計</span>
+            <span>@Model.Subtotal.ToString("C2")</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary checkout-form__submit" id="placeOrderBtn" @(Model.NoAvailableDates ? "disabled" : "")>注文を確定する</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var dateInput = document.getElementById('@Html.IdFor(m => m.RequestedDeliveryDate)');
+            var slotSelect = document.getElementById('@Html.IdFor(m => m.DeliveryTimeSlotId)');
+            var placeOrderBtn = document.getElementById('placeOrderBtn');
+            var dateUnavailableMsg = document.getElementById('dateUnavailableMsg');
+
+            if (dateInput && slotSelect) {
+                dateInput.addEventListener('change', function () {
+                    var date = this.value;
+                    if (!date) return;
+
+                    slotSelect.disabled = true;
+                    slotSelect.innerHTML = '<option value="">読み込み中...</option>';
+
+                    fetch('/Checkout/GetAvailableSlots?date=' + encodeURIComponent(date))
+                        .then(function (r) { return r.json(); })
+                        .then(function (data) {
+                            slotSelect.innerHTML = '<option value="">-- 時間枠を選択 --</option>';
+                            if (!data.hasAvailableSlots || data.slots.length === 0) {
+                                slotSelect.innerHTML = '<option value="">この日付は利用可能な時間枠がありません</option>';
+                                if (dateUnavailableMsg) dateUnavailableMsg.style.display = 'block';
+                                if (placeOrderBtn) placeOrderBtn.disabled = true;
+                            } else {
+                                data.slots.forEach(function (s) {
+                                    var opt = document.createElement('option');
+                                    opt.value = s.id;
+                                    opt.textContent = s.display;
+                                    slotSelect.appendChild(opt);
+                                });
+                                if (dateUnavailableMsg) dateUnavailableMsg.style.display = 'none';
+                                if (placeOrderBtn) placeOrderBtn.disabled = false;
+                            }
+                        })
+                        .catch(function () {
+                            slotSelect.innerHTML = '<option value="">時間枠の読み込みに失敗しました</option>';
+                        })
+                        .finally(function () {
+                            slotSelect.disabled = false;
+                        });
+                });
+            }
+        });
+    </script>
+}

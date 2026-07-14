@@ -1,0 +1,44 @@
+@model AdminCollectionEditViewModel
+@{
+    ViewData["Title"] = "コレクションを追加";
+}
+
+<div class="admin-form-page">
+    <a asp-action="Index" class="admin-form-page__back">&larr; コレクション一覧に戻る</a>
+    <h1 class="admin-page-title">コレクションを追加</h1>
+
+    <form asp-action="Add" method="post" enctype="multipart/form-data" class="admin-form">
+        <div asp-validation-summary="ModelOnly" class="admin-form__validation"></div>
+
+        <div class="admin-form__group">
+            <label asp-for="Name" class="admin-form__label"></label>
+            <input asp-for="Name" class="admin-form__input" />
+            <span asp-validation-for="Name" class="admin-form__error"></span>
+        </div>
+
+        <div class="admin-form__group">
+            <label asp-for="Slug" class="admin-form__label"></label>
+            <input asp-for="Slug" class="admin-form__input" placeholder="例：living-room" />
+            <span asp-validation-for="Slug" class="admin-form__error"></span>
+        </div>
+
+        <div class="admin-form__group">
+            <label asp-for="Description" class="admin-form__label"></label>
+            <textarea asp-for="Description" class="admin-form__input admin-form__textarea" rows="3"></textarea>
+            <span asp-validation-for="Description" class="admin-form__error"></span>
+        </div>
+
+        <div class="admin-form__group">
+            <label class="admin-form__label">画像</label>
+            <div class="admin-form__file-zone">
+                <input type="file" name="imageFile" accept="image/*" class="admin-form__file-input" />
+                <span class="admin-form__file-hint">ファイルをドロップするか、クリックして選択</span>
+            </div>
+        </div>
+
+        <div class="admin-form__actions">
+            <button type="submit" class="btn btn-primary">保存</button>
+            <a asp-action="Index" class="btn btn-outline">キャンセル</a>
+        </div>
+    </form>
+</div>

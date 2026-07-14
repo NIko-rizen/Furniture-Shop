@@ -1,0 +1,235 @@
+@model AdminDashboardViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "ダッシュボード";
+    var chartLabels = JsonSerializer.Serialize(Model.RevenueTrend.Select(r => r.Date.ToString("MMM dd")));
+    var chartData = JsonSerializer.Serialize(Model.RevenueTrend.Select(r => r.Revenue));
+}
+
+<div class="admin-dashboard">
+    <div class="admin-dashboard__header">
+        <h1 class="admin-page-title" style="margin: 0;">ダッシュボード</h1>
+        <span class="admin-dashboard__date">@DateTime.Now.ToString("dddd, MMM dd")</span>
+    </div>
+
+    <div class="admin-dashboard__kpi">
+        <div class="admin-dashboard__kpi-card admin-dashboard__kpi-card--revenue">
+            <span class="admin-dashboard__kpi-value">@Model.MonthlyRevenue.ToString("C0")</span>
+            <span class="admin-dashboard__kpi-label">月間売上</span>
+            <span class="admin-dashboard__kpi-sub">@DateTime.Now.ToString("MMMM yyyy")</span>
+        </div>
+        <div class="admin-dashboard__kpi-card">
+            <span class="admin-dashboard__kpi-value">@Model.TotalOrders</span>
+            <span class="admin-dashboard__kpi-label">総注文数</span>
+        </div>
+        <div class="admin-dashboard__kpi-card">
+            <span class="admin-dashboard__kpi-value">@Model.PendingOrders</span>
+            <span class="admin-dashboard__kpi-label">保留中の注文</span>
+        </div>
+        <div class="admin-dashboard__kpi-card">
+            <span class="admin-dashboard__kpi-value">@Model.LowStockCount</span>
+            <span class="admin-dashboard__kpi-label">在庫僅少商品</span>
+        </div>
+    </div>
+
+    <div class="admin-dashboard__chart">
+        <h2 class="admin-dashboard__chart-title">売上推移（過去30日間）</h2>
+        <div class="admin-dashboard__chart-wrapper">
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </div>
+
+    <div class="admin-dashboard__grid">
+        <div class="admin-dashboard__card">
+            <h2 class="admin-dashboard__card-title">最近の注文</h2>
+            @if (Model.RecentOrders.Count == 0)
+            {
+                <div class="admin-dashboard__empty">まだ注文がありません。</div>
+            }
+            else
+            {
+                <table class="admin-dashboard__table">
+                    <thead>
+                        <tr>
+                            <th>注文</th>
+                            <th>顧客</th>
+                            <th>合計</th>
+                            <th>ステータス</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.RecentOrders)
+                        {
+                            <tr onclick="location.href='@Url.Action("Detail", "Orders", new { area = "Admin", id = order.Id })'"
+                                class="@(order.Status == OrderStatus.Pending ? "admin-dashboard__row--pending" : "")">
+                                <td class="admin-dashboard__order-id">#@order.Id</td>
+                                <td class="admin-dashboard__customer">@order.CustomerName</td>
+                                <td class="admin-dashboard__total">@order.Total.ToString("C")</td>
+                                <td>
+                                    <span class="status-pill status-pill--@(order.Status switch
+                                    {
+                                        OrderStatus.Pending => "pending",
+                                        OrderStatus.Confirmed => "confirmed",
+                                        OrderStatus.OutForDelivery => "out-for-delivery",
+                                        OrderStatus.Delivered => "delivered",
+                                        OrderStatus.Declined => "declined",
+                                        _ => "pending"
+                                    })">@order.StatusDisplay</span>
+                                </td>
+                                <td class="admin-dashboard__time">@order.TimeAgo</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        <div class="admin-dashboard__card">
+            <h2 class="admin-dashboard__card-title">注文ステータス</h2>
+            <div class="admin-dashboard__status-list">
+                <div class="admin-dashboard__status-item">
+                    <span class="admin-dashboard__status-dot admin-dashboard__status-dot--confirmed"></span>
+                    <span class="admin-dashboard__status-label">確認済み</span>
+                    <span class="admin-dashboard__status-count">@Model.ConfirmedOrders</span>
+                </div>
+                <div class="admin-dashboard__status-item">
+                    <span class="admin-dashboard__status-dot admin-dashboard__status-dot--out-for-delivery"></span>
+                    <span class="admin-dashboard__status-label">配達中</span>
+                    <span class="admin-dashboard__status-count">@Model.OutForDeliveryOrders</span>
+                </div>
+                <div class="admin-dashboard__status-item">
+                    <span class="admin-dashboard__status-dot admin-dashboard__status-dot--delivered"></span>
+                    <span class="admin-dashboard__status-label">配達済み・支払済み</span>
+                    <span class="admin-dashboard__status-count">@Model.DeliveredOrders</span>
+                </div>
+                <div class="admin-dashboard__status-item">
+                    <span class="admin-dashboard__status-dot admin-dashboard__status-dot--declined"></span>
+                    <span class="admin-dashboard__status-label">キャンセル</span>
+                    <span class="admin-dashboard__status-count">@Model.DeclinedOrders</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.LowStockProducts.Count > 0)
+    {
+        <div class="admin-dashboard__card">
+            <h2 class="admin-dashboard__card-title">在庫僅少アラート</h2>
+            <table class="admin-dashboard__low-stock-table">
+                <thead>
+                    <tr>
+                        <th>商品</th>
+                        <th>在庫</th>
+                        <th>価格</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in Model.LowStockProducts)
+                    {
+                        <tr>
+                            <td>@product.Name</td>
+                            <td>
+                                <span class="admin-dashboard__stock-badge @(product.Stock <= 1 ? "admin-dashboard__stock-badge--critical" : "admin-dashboard__stock-badge--low")">
+                                    残り @product.Stock
+                                </span>
+                            </td>
+                            <td>@product.Price.ToString("C")</td>
+                            <td>
+                                <a asp-area="Admin" asp-controller="Products" asp-action="Edit" asp-route-id="@product.Id"
+                                    class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.8125rem;">編集</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="admin-dashboard__card">
+        <h2 class="admin-dashboard__card-title">クイックアクション</h2>
+        <div class="admin-dashboard__quick-actions">
+            <a asp-area="Admin" asp-controller="Products" asp-action="Add" class="btn btn-primary">商品を追加</a>
+            <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="btn btn-secondary">注文一覧</a>
+            <a asp-area="Admin" asp-controller="Collections" asp-action="Add" class="btn btn-secondary">コレクションを追加</a>
+            <a asp-area="Admin" asp-controller="Schedule" asp-action="Calendar" class="btn btn-secondary">配送スケジュール</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: @Html.Raw(chartLabels),
+                    datasets: [{
+                        data: @Html.Raw(chartData),
+                        borderColor: '#8BA087',
+                        backgroundColor: 'rgba(139, 160, 135, 0.08)',
+                        borderWidth: 2,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#8BA087',
+                        pointHoverRadius: 6,
+                        pointHoverBackgroundColor: '#7A907B',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#2C2C2A',
+                            titleColor: '#FFFFFF',
+                            bodyColor: '#FFFFFF',
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                title: function (items) {
+                                    return items[0].label;
+                                },
+                                label: function (ctx) {
+                                    return '売上: ¥' + ctx.parsed.y.toLocaleString('ja-JP', { minimumFractionDigits: 2 });
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                maxTicksLimit: 7,
+                                color: '#7C8C77',
+                                font: { size: 12 }
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: '#E3E3DD',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#7C8C77',
+                                font: { size: 12 },
+                                callback: function (val) {
+                                    return '¥' + val.toLocaleString('ja-JP');
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        })();
+    </script>
+}

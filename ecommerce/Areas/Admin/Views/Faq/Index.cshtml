@@ -1,0 +1,149 @@
+@model List<FaqCategory>
+@{
+    ViewData["Title"] = "FAQ管理";
+    var emojiMap = new Dictionary<string, string>
+    {
+        ["Orders"] = "📦",
+        ["Payments"] = "💳",
+        ["Shipping & Delivery"] = "🚚",
+        ["Returns"] = "↩️",
+        ["Account"] = "👤"
+    };
+}
+
+<div class="faq-admin">
+    <div class="faq-admin__header">
+        <div>
+            <h1 class="faq-admin__title">FAQ管理</h1>
+            <p class="faq-admin__subtitle">お客様に表示するFAQカテゴリと質問を管理します。</p>
+        </div>
+        <a asp-action="AddCategory" class="faq-admin-btn faq-admin-btn--pill faq-admin-btn--primary faq-admin-btn--lg">+ 新規カテゴリ</a>
+    </div>
+
+    @if (TempData["Success"] is string successMsg)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin-bottom: 2rem;">
+            @successMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @foreach (var cat in Model)
+    {
+        <form id="del-cat-@cat.Id" asp-action="DeleteCategory" asp-route-id="@cat.Id" method="post" style="display:none"></form>
+        foreach (var item in cat.Items)
+        {
+            <form id="del-item-@item.Id" asp-action="DeleteItem" asp-route-id="@item.Id" method="post" style="display:none"></form>
+        }
+    }
+
+    @if (Model.Count == 0)
+    {
+        <div class="faq-admin-empty-state">
+            <p>まだカテゴリがありません。最初のFAQカテゴリを作成しましょう。</p>
+            <a asp-action="AddCategory" class="faq-admin-btn faq-admin-btn--pill faq-admin-btn--primary">+ 新規カテゴリ</a>
+        </div>
+    }
+
+    @foreach (var cat in Model)
+    {
+        var emoji = emojiMap.GetValueOrDefault(cat.Name) ?? "💬";
+        var collapseId = "faq-" + cat.Id;
+
+        <div class="faq-admin-card">
+            <div class="faq-admin-card__header" data-bs-toggle="collapse" data-bs-target="#@collapseId" role="button" aria-expanded="true">
+                <div class="faq-admin-card__title-row">
+                    <span class="faq-admin-card__emoji">@emoji</span>
+                    <h2 class="faq-admin-card__name">@cat.Name</h2>
+                    <span class="faq-admin-card__count">@cat.Items.Count</span>
+                    <span class="faq-admin-card__chevron"></span>
+                </div>
+                <div class="faq-admin-card__actions" onclick="event.stopPropagation()">
+                    <a asp-action="EditCategory" asp-route-id="@cat.Id" class="faq-admin-btn--icon" title="カテゴリを編集">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                    </a>
+                    <button onclick="event.stopPropagation(); showDeleteModal('@cat.Name', @cat.Items.Count, 'category', @cat.Id)" class="faq-admin-btn--icon faq-admin-btn--icon-danger" title="カテゴリを削除">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="collapse show" id="@collapseId">
+                <div class="faq-admin-card__body">
+                    @if (cat.Items.Count == 0)
+                    {
+                        <div class="faq-admin-empty">
+                            <p class="faq-admin-empty__text">このカテゴリにはまだ質問がありません。</p>
+                            <a asp-action="AddItem" asp-route-categoryId="@cat.Id" class="faq-admin-btn faq-admin-btn--pill faq-admin-btn--primary faq-admin-btn--sm">+ 最初の質問を追加</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="faq-admin-list">
+                            @foreach (var item in cat.Items)
+                            {
+                                <div class="faq-admin-item">
+                                    <span class="faq-admin-item__question">@item.Question</span>
+                                    <div class="faq-admin-item__actions">
+                                        <a asp-action="EditItem" asp-route-id="@item.Id" class="faq-admin-btn--icon" title="編集">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                                        </a>
+                                        <button onclick="showDeleteModal('@item.Question', null, 'item', @item.Id)" class="faq-admin-btn--icon faq-admin-btn--icon-danger" title="削除">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="faq-admin-card__footer">
+                    <a asp-action="AddItem" asp-route-categoryId="@cat.Id" class="faq-admin-btn faq-admin-btn--pill faq-admin-btn--primary faq-admin-btn--block">+ 質問を追加</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">削除の確認</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="deleteModalBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">削除</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let deleteTarget = { type: '', id: 0 };
+
+        function showDeleteModal(name, count, type, id) {
+            deleteTarget = { type, id };
+            const body = document.getElementById('deleteModalBody');
+            if (type === 'category') {
+                body.innerHTML = count > 0
+                    ? `<p>カテゴリ <strong>「${name}」</strong> を削除しますか？このカテゴリ内の <strong>${count}</strong> 件の質問もすべて削除されます。</p>`
+                    : `<p>カテゴリ <strong>「${name}」</strong> を削除しますか？</p>`;
+            } else {
+                body.innerHTML = `<p>質問 <strong>「${name}」</strong> を削除しますか？</p>`;
+            }
+            new bootstrap.Modal(document.getElementById('deleteModal')).show();
+        }
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', function () {
+            const formId = deleteTarget.type === 'category'
+                ? 'del-cat-' + deleteTarget.id
+                : 'del-item-' + deleteTarget.id;
+            document.getElementById(formId).submit();
+        });
+    </script>
+}

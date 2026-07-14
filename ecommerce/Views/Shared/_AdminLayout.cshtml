@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>@ViewData["Title"] — 管理画面</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="admin-sidebar__brand">
+                FurnitureShop
+            </a>
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="admin-sidebar__link admin-sidebar__link--back">&larr; ストアに戻る</a>
+            <nav class="admin-sidebar__nav">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="admin-sidebar__link">ダッシュボード</a>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="admin-sidebar__link">注文</a>
+                <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="admin-sidebar__link">商品</a>
+                <a asp-area="Admin" asp-controller="Collections" asp-action="Index" class="admin-sidebar__link">コレクション</a>
+                <a asp-area="Admin" asp-controller="Schedule" asp-action="Calendar" class="admin-sidebar__link">スケジュール</a>
+                <a asp-area="Admin" asp-controller="Settings" asp-action="Index" class="admin-sidebar__link">設定</a>
+                <a asp-area="Admin" asp-controller="Faq" asp-action="Index" class="admin-sidebar__link">FAQ</a>
+            </nav>
+        </aside>
+        <main class="admin-main">
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

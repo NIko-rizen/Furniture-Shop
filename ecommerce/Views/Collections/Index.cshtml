@@ -1,0 +1,103 @@
+@model CollectionsIndexViewModel
+@{
+    ViewData["Title"] = "コレクション";
+    const string pageUrl = "/Collections";
+}
+
+<form method="get" action="@pageUrl" class="collections-layout">
+    <aside class="collections-sidebar">
+        <h2 class="collections-sidebar__heading">フィルター</h2>
+
+        <fieldset class="collections-sidebar__group">
+            <legend class="collections-sidebar__label">カテゴリー</legend>
+            @foreach (var cat in Model.Categories)
+            {
+                <label class="collections-sidebar__checkbox">
+                    <input type="radio" name="categoryId" value="@cat.Id"
+                           checked="@(Model.CategoryId == cat.Id)"
+                           onchange="this.form.submit()" />
+                    @cat.Name
+                </label>
+            }
+            @if (Model.CategoryId.HasValue)
+            {
+                <a href="@pageUrl" class="collections-sidebar__clear">クリア</a>
+            }
+        </fieldset>
+
+        <fieldset class="collections-sidebar__group">
+            <legend class="collections-sidebar__label">価格帯</legend>
+            <div class="collections-sidebar__price-row">
+                <input type="number" name="minPrice" class="collections-sidebar__input" placeholder="最低"
+                       value="@Model.MinPrice" min="0" step="0.01" />
+                <span>—</span>
+                <input type="number" name="maxPrice" class="collections-sidebar__input" placeholder="最高"
+                       value="@Model.MaxPrice" min="0" step="0.01" />
+            </div>
+            <button type="submit" class="btn btn-secondary collections-sidebar__apply">適用</button>
+        </fieldset>
+
+    </aside>
+
+    <div class="collections-main">
+        <div class="collections-toolbar">
+            <p class="collections-toolbar__count">@Model.TotalItems 件の商品</p>
+            <select name="sortBy" class="collections-toolbar__sort" onchange="this.form.submit()">
+                <option value="newest" selected="@(Model.SortBy == "newest")">新着順</option>
+                <option value="price-low" selected="@(Model.SortBy == "price-low")">価格：安い順</option>
+                <option value="price-high" selected="@(Model.SortBy == "price-high")">価格：高い順</option>
+            </select>
+        </div>
+
+        @if (Model.Products.Count == 0)
+        {
+            <div class="collections-empty">
+                <p class="collections-empty__message">条件に一致する商品がありません。</p>
+                <a href="@pageUrl" class="btn btn-primary">フィルターをクリア</a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <a asp-controller="Product" asp-action="Detail" asp-route-id="@product.Id" class="card product-card">
+                            <div class="product-card__image">
+                                @if (product.ImageUrl != null)
+                                {
+                                    <img src="@product.ImageUrl" alt="@product.Name" loading="lazy" width="600" height="600" />
+                                }
+                                else
+                                {
+                                    <div class="product-card__placeholder">@product.Name[0]</div>
+                                }
+                            </div>
+                            <div class="card-body">
+                                <h3 class="product-card__title">@product.Name</h3>
+                                <p class="product-card__price">@product.Price.ToString("C2")</p>
+                                @if (!product.InStock)
+                                {
+                                    <span class="status-pill status-pill--declined">在庫切れ</span>
+                                }
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="collections-pagination" aria-label="ページネーション">
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <a href="@pageUrl?page=@i&sortBy=@Model.SortBy&categoryId=@Model.CategoryId&minPrice=@Model.MinPrice&maxPrice=@Model.MaxPrice"
+                           class="collections-pagination__link@(i == Model.Page ? " collections-pagination__link--active" : "")">
+                            @i
+                        </a>
+                    }
+                </nav>
+            }
+        }
+    </div>
+</form>

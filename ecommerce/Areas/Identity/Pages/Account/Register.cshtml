@@ -1,0 +1,57 @@
+@page
+@model RegisterModel
+@using ecommerce.Models.ViewModels
+@{
+    ViewData["Title"] = "アカウント作成";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var layoutSettings = ViewData["LayoutSettings"] as LayoutSettingsViewModel ?? new LayoutSettingsViewModel();
+}
+
+<div class="identity-page">
+    <div class="identity-card">
+        <h1 class="identity-card__title">アカウント作成</h1>
+        <p class="identity-card__subtitle">@(layoutSettings.BrandName)に参加しましょう</p>
+
+        <form method="post" class="identity-form">
+            <div asp-validation-summary="ModelOnly" class="identity-validation" role="alert"></div>
+
+            <div class="identity-form__group">
+                <label asp-for="Input.FullName" class="identity-form__label"></label>
+                <input asp-for="Input.FullName" class="identity-form__input" autocomplete="name" placeholder="お名前（フルネーム）" />
+                <span asp-validation-for="Input.FullName" class="identity-form__error"></span>
+            </div>
+
+            <div class="identity-form__group">
+                <label asp-for="Input.Email" class="identity-form__label"></label>
+                <input asp-for="Input.Email" class="identity-form__input" autocomplete="email" placeholder="your@email.com" />
+                <span asp-validation-for="Input.Email" class="identity-form__error"></span>
+            </div>
+
+            <div class="identity-form__row">
+                <div class="identity-form__group">
+                    <label asp-for="Input.Password" class="identity-form__label"></label>
+                    <input asp-for="Input.Password" class="identity-form__input" autocomplete="new-password" placeholder="6文字以上" />
+                    <span asp-validation-for="Input.Password" class="identity-form__error"></span>
+                </div>
+
+                <div class="identity-form__group">
+                    <label asp-for="Input.ConfirmPassword" class="identity-form__label"></label>
+                    <input asp-for="Input.ConfirmPassword" class="identity-form__input" autocomplete="new-password" placeholder="パスワード（確認）" />
+                    <span asp-validation-for="Input.ConfirmPassword" class="identity-form__error"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary identity-form__submit">アカウント作成</button>
+
+            <div class="identity-form__divider"></div>
+
+            <div class="identity-form__footer">
+                <a asp-page="./Login">既にアカウントをお持ちの方はこちら</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

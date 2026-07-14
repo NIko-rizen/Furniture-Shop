@@ -1,0 +1,89 @@
+@model AdminOrderListViewModel
+@{
+    ViewData["Title"] = "注文一覧";
+}
+
+<div class="admin-orders">
+    <div class="admin-orders__header">
+        <h1 class="admin-page-title">注文一覧</h1>
+    </div>
+
+    @if (TempData["Success"] is string successMsg)
+    {
+        <div class="admin-alert admin-alert--success">@successMsg</div>
+    }
+    @if (TempData["Error"] is string errorMsg)
+    {
+        <div class="admin-alert admin-alert--error">@errorMsg</div>
+    }
+
+    <div class="admin-orders__filters">
+        <a asp-action="Index" asp-route-status="" class="btn @(Model.SelectedStatus is null ? "btn-primary" : "btn-outline")">すべて</a>
+        @foreach (var status in (OrderStatus[])Enum.GetValues(typeof(OrderStatus)))
+        {
+            <a asp-action="Index" asp-route-status="@status"
+               class="btn @(Model.SelectedStatus == status ? "btn-primary" : "btn-outline")">
+                @(status switch
+                {
+                    OrderStatus.Pending => "保留中",
+                    OrderStatus.Confirmed => "確認済み",
+                    OrderStatus.OutForDelivery => "配達中",
+                    OrderStatus.Delivered => "配達済み・支払済み",
+                    OrderStatus.Declined => "キャンセル",
+                    _ => status.ToString()
+                })
+            </a>
+        }
+    </div>
+
+    @if (Model.Orders.Count == 0)
+    {
+        <div class="admin-orders__empty">
+            <p>注文が見つかりません。</p>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>注文</th>
+                        <th>顧客</th>
+                        <th>商品数</th>
+                        <th>合計</th>
+                        <th>日付</th>
+                        <th>ステータス</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr>
+                            <td class="admin-table__id">#@order.Id</td>
+                            <td>@order.CustomerName</td>
+                            <td>@order.ItemCount</td>
+                            <td>@order.Total.ToString("C")</td>
+                            <td>@order.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <span class="status-pill status-pill--@(order.Status switch
+                                {
+                                    OrderStatus.Pending => "pending",
+                                    OrderStatus.Confirmed => "confirmed",
+                                    OrderStatus.OutForDelivery => "out-for-delivery",
+                                    OrderStatus.Delivered => "delivered",
+                                    OrderStatus.Declined => "declined",
+                                    _ => "pending"
+                                })">@order.StatusDisplay</span>
+                            </td>
+                            <td>
+                                <a asp-action="Detail" asp-route-id="@order.Id" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.8125rem;">詳細</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

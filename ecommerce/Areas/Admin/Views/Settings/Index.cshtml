@@ -1,0 +1,110 @@
+@model AdminSettingsViewModel
+@{
+    ViewData["Title"] = "設定";
+}
+
+<div class="admin-form-page">
+    <h1 class="admin-page-title">サイト設定</h1>
+
+    @if (TempData["Success"] is string successMsg)
+    {
+        <div class="admin-alert admin-alert--success">@successMsg</div>
+    }
+
+    <form asp-action="Index" method="post" enctype="multipart/form-data" class="admin-form">
+        <div asp-validation-summary="ModelOnly" class="admin-form__validation"></div>
+
+        @if (!string.IsNullOrEmpty(Model.HeroImageUrl))
+        {
+            <div class="admin-form__group" style="margin-bottom: 1.25rem;">
+                <label class="admin-form__label">現在のヒーロー画像</label>
+                <div class="admin-form__image-gallery">
+                    <div class="admin-form__image-card">
+                        <img src="@Model.HeroImageUrl" alt="" loading="lazy" class="admin-form__image-thumb" />
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="admin-form__group">
+            <label class="admin-form__label">ヒーロー画像</label>
+            <div class="admin-form__file-zone">
+                <input asp-for="HeroImageFile" accept="image/*" class="admin-form__file-input" />
+                <span class="admin-form__file-hint">空のままにすると現在の画像を維持します</span>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.BannerImageUrl))
+        {
+            <div class="admin-form__group" style="margin-bottom: 1.25rem;">
+                <label class="admin-form__label">現在のバナー画像</label>
+                <div class="admin-form__image-gallery">
+                    <div class="admin-form__image-card">
+                        <img src="@Model.BannerImageUrl" alt="" loading="lazy" class="admin-form__image-thumb" />
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="admin-form__group">
+            <label class="admin-form__label">バナー画像</label>
+            <div class="admin-form__file-zone">
+                <input asp-for="BannerImageFile" accept="image/*" class="admin-form__file-input" />
+                <span class="admin-form__file-hint">空のままにすると現在の画像を維持します</span>
+            </div>
+        </div>
+
+        <details class="admin-form__section" open>
+            <summary class="admin-form__section-heading">フッター</summary>
+
+            <div class="admin-form__group">
+                <label asp-for="BrandName" class="admin-form__label"></label>
+                <input asp-for="BrandName" class="admin-form__input" maxlength="100" />
+            </div>
+
+            <div class="admin-form__group">
+                <label asp-for="BrandDescription" class="admin-form__label"></label>
+                <textarea asp-for="BrandDescription" class="admin-form__input admin-form__input--textarea" rows="3" maxlength="500"></textarea>
+            </div>
+
+            <div class="admin-form__group">
+                <label asp-for="FacebookUrl" class="admin-form__label"></label>
+                <input asp-for="FacebookUrl" class="admin-form__input" maxlength="500" placeholder="https://facebook.com/あなたのページ" />
+            </div>
+
+            <div class="admin-form__group">
+                <label asp-for="InstagramUrl" class="admin-form__label"></label>
+                <input asp-for="InstagramUrl" class="admin-form__input" maxlength="500" placeholder="https://instagram.com/あなたのページ" />
+            </div>
+
+            <div class="admin-form__group">
+                <label asp-for="PinterestUrl" class="admin-form__label"></label>
+                <input asp-for="PinterestUrl" class="admin-form__input" maxlength="500" placeholder="https://pinterest.com/あなたのページ" />
+            </div>
+
+            <div class="admin-form__group">
+                <label asp-for="TwitterUrl" class="admin-form__label"></label>
+                <input asp-for="TwitterUrl" class="admin-form__input" maxlength="500" placeholder="https://twitter.com/あなたのページ" />
+            </div>
+
+            <div class="admin-form__group">
+                <label asp-for="ContactEmail" class="admin-form__label"></label>
+                <input asp-for="ContactEmail" type="email" class="admin-form__input" maxlength="200" />
+            </div>
+
+            <div class="admin-form__group">
+                <label asp-for="ContactPhone" class="admin-form__label"></label>
+                <input asp-for="ContactPhone" class="admin-form__input" maxlength="50" placeholder="090-XXXX-XXXX" />
+            </div>
+
+            <div class="admin-form__group">
+                <label asp-for="CopyrightText" class="admin-form__label"></label>
+                <input asp-for="CopyrightText" class="admin-form__input" maxlength="200" placeholder="All rights reserved." />
+            </div>
+        </details>
+
+        <div class="admin-form__actions">
+            <button type="submit" class="btn btn-primary">設定を保存</button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,154 @@
+@model AdminOrderDetailViewModel
+@{
+    ViewData["Title"] = $"注文 #{Model.Id}";
+}
+
+<div class="admin-order-detail">
+    <a asp-action="Index" class="admin-order-detail__back">&larr; 注文一覧に戻る</a>
+
+    <div class="admin-order-detail__header">
+        <div>
+            <h1 class="admin-page-title" style="margin-bottom: 0.25rem;">注文 #@Model.Id</h1>
+            <p class="admin-order-detail__date">@Model.CreatedAt.ToString("MMMM dd, yyyy 'at' h:mm tt") に注文</p>
+        </div>
+        <span class="status-pill status-pill--@(Model.Status switch
+        {
+            OrderStatus.Pending => "pending",
+            OrderStatus.Confirmed => "confirmed",
+            OrderStatus.OutForDelivery => "out-for-delivery",
+            OrderStatus.Delivered => "delivered",
+            OrderStatus.Declined => "declined",
+            _ => "pending"
+        })" style="font-size: 1rem; padding: 0.375rem 1rem;">@Model.StatusDisplay</span>
+    </div>
+
+    @if (TempData["Success"] is string successMsg)
+    {
+        <div class="admin-alert admin-alert--success">@successMsg</div>
+    }
+    @if (TempData["Error"] is string errorMsg)
+    {
+        <div class="admin-alert admin-alert--error">@errorMsg</div>
+    }
+
+    @if (Model.IsTerminal)
+    {
+        <div class="admin-order-detail__terminal-notice">
+            これは最終状態です。これ以上のステータス変更はできません。
+        </div>
+    }
+
+    <div class="admin-order-detail__grid">
+        <div class="admin-order-detail__section">
+            <h2 class="admin-order-detail__section-title">お客様情報</h2>
+            <div class="admin-order-detail__info">
+                <div class="admin-order-detail__info-row">
+                    <span class="admin-order-detail__info-label">お名前</span>
+                    <span class="admin-order-detail__info-value">@Model.CustomerName</span>
+                </div>
+                <div class="admin-order-detail__info-row">
+                    <span class="admin-order-detail__info-label">メールアドレス</span>
+                    <span class="admin-order-detail__info-value">@Model.Email</span>
+                </div>
+                <div class="admin-order-detail__info-row">
+                    <span class="admin-order-detail__info-label">電話番号</span>
+                    <span class="admin-order-detail__info-value">@Model.Phone</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-order-detail__section">
+            <h2 class="admin-order-detail__section-title">配送情報</h2>
+            <div class="admin-order-detail__info">
+                <div class="admin-order-detail__info-row">
+                    <span class="admin-order-detail__info-label">住所</span>
+                    <span class="admin-order-detail__info-value">@Model.DeliveryAddress</span>
+                </div>
+                <div class="admin-order-detail__info-row">
+                    <span class="admin-order-detail__info-label">希望日</span>
+                    <span class="admin-order-detail__info-value">@Model.RequestedDeliveryDate.ToString("MMMM dd, yyyy")</span>
+                </div>
+                @if (Model.DeliveryTimeSlotDisplay is not null)
+                {
+                    <div class="admin-order-detail__info-row">
+                        <span class="admin-order-detail__info-label">時間帯</span>
+                        <span class="admin-order-detail__info-value">@Model.DeliveryTimeSlotDisplay</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Status == OrderStatus.Declined && !string.IsNullOrEmpty(Model.DeclineReason))
+    {
+        <div class="admin-order-detail__declined">
+            <strong>キャンセル理由：</strong> @Model.DeclineReason
+        </div>
+    }
+
+    <div class="admin-order-detail__section">
+        <h2 class="admin-order-detail__section-title">注文商品</h2>
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>商品</th>
+                        <th>数量</th>
+                        <th>単価</th>
+                        <th>合計</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@item.ProductName</td>
+                            <td>@item.Quantity</td>
+                            <td>@item.PriceAtOrder.ToString("C")</td>
+                            <td>@item.LineTotal.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="admin-order-detail__total">
+            <span>合計</span>
+            <strong>@Model.Total.ToString("C")</strong>
+        </div>
+    </div>
+
+    @if (!Model.IsTerminal)
+    {
+        <div class="admin-order-detail__actions">
+            @if (Model.CanApprove)
+            {
+                <form asp-action="Approve" asp-route-id="@Model.Id" method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-primary">注文を承認</button>
+                </form>
+            }
+
+            @if (Model.CanDecline)
+            {
+                <details class="admin-order-detail__decline-form">
+                    <summary class="btn btn-secondary" style="cursor: pointer; display: inline-flex; list-style: none;">注文をキャンセル</summary>
+                    <form asp-action="Decline" asp-route-id="@Model.Id" method="post" class="admin-order-detail__decline-fields">
+                        <div class="admin-order-detail__decline-field">
+                            <label for="declineReason">キャンセル理由</label>
+                            <textarea id="declineReason" name="declineReason" rows="3" required
+                                      placeholder="例：在庫切れ、商品不良など"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-secondary" style="border-color: var(--text-danger); color: var(--text-danger);">キャンセルを確定</button>
+                    </form>
+                </details>
+            }
+
+            @foreach (var transition in Model.AllowedTransitions)
+            {
+                <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" style="display: inline;">
+                    <input type="hidden" name="newStatus" value="@((int)transition.Status)" />
+                    <button type="submit" class="btn btn-primary">@transition.DisplayName として更新</button>
+                </form>
+            }
+        </div>
+    }
+</div>

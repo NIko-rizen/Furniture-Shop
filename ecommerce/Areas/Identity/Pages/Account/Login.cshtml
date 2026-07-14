@@ -1,0 +1,46 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "ログイン";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="identity-page">
+    <div class="identity-card">
+        <h1 class="identity-card__title">おかえりなさい</h1>
+        <p class="identity-card__subtitle">アカウントにログイン</p>
+
+        <form method="post" class="identity-form">
+            <div asp-validation-summary="ModelOnly" class="identity-validation" role="alert"></div>
+
+            <div class="identity-form__group">
+                <label asp-for="Input.Email" class="identity-form__label"></label>
+                <input asp-for="Input.Email" class="identity-form__input" autocomplete="username" placeholder="your@email.com" />
+                <span asp-validation-for="Input.Email" class="identity-form__error"></span>
+            </div>
+
+            <div class="identity-form__group">
+                <label asp-for="Input.Password" class="identity-form__label"></label>
+                <input asp-for="Input.Password" class="identity-form__input" autocomplete="current-password" placeholder="パスワード" />
+                <span asp-validation-for="Input.Password" class="identity-form__error"></span>
+            </div>
+
+            <label class="identity-form__checkbox-group">
+                <input asp-for="Input.RememberMe" class="identity-form__checkbox" />
+                <span>ログイン状態を保持</span>
+            </label>
+
+            <button type="submit" class="btn btn-primary identity-form__submit">ログイン</button>
+
+            <div class="identity-form__divider"></div>
+
+            <div class="identity-form__footer">
+                <a asp-page="./Register">アカウントをお持ちでない方はこちら</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

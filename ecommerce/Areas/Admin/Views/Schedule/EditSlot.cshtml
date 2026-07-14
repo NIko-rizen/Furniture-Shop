@@ -1,0 +1,34 @@
+@model DeliveryTimeSlot
+@{
+    ViewData["Title"] = "時間枠を編集";
+}
+
+<a asp-action="Index" class="admin-back-link">&larr; 時間枠一覧に戻る</a>
+
+<h1 class="admin-page-title">時間枠を編集</h1>
+
+<div class="admin-card" style="max-width: 500px;">
+    <form asp-action="EditSlot" asp-route-id="@Model.Id" method="post" class="admin-form">
+        <div class="admin-form__group">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" class="admin-form__input" required />
+        </div>
+
+        <div class="admin-form__group">
+            <label asp-for="StartTime">開始時間</label>
+            <input asp-for="StartTime" type="time" class="admin-form__input" value="@Model.StartTime.ToString(@"hh\:mm")" required />
+        </div>
+
+        <div class="admin-form__group">
+            <label asp-for="EndTime">終了時間</label>
+            <input asp-for="EndTime" type="time" class="admin-form__input" value="@Model.EndTime.ToString(@"hh\:mm")" required />
+        </div>
+
+        <div class="admin-form__group" style="width: 80px;">
+            <label asp-for="SortOrder">並び順</label>
+            <input asp-for="SortOrder" type="number" class="admin-form__input" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary">変更を保存</button>
+    </form>
+</div>

@@ -1,0 +1,99 @@
+@model ProductDetailViewModel
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="product-detail">
+    <div class="product-detail__gallery">
+        <div class="product-detail__main-image">
+            @if (Model.ImageUrls.Count > 0)
+            {
+                <img src="@Model.ImageUrls[0]" alt="@Model.Name" id="main-product-image" />
+            }
+            else
+            {
+                <div class="product-detail__image-placeholder">@Model.Name[0]</div>
+            }
+        </div>
+        @if (Model.ImageUrls.Count > 1)
+        {
+            <div class="product-detail__thumbnails">
+                @for (int i = 0; i < Model.ImageUrls.Count; i++)
+                {
+                    <button type="button" class="product-detail__thumb@(i == 0 ? " product-detail__thumb--active" : "")"
+                            data-image="@Model.ImageUrls[i]"
+                            onclick="document.getElementById('main-product-image').src = this.dataset.image; document.querySelectorAll('.product-detail__thumb').forEach(t => t.classList.remove('product-detail__thumb--active')); this.classList.add('product-detail__thumb--active');">
+                        <img src="@Model.ImageUrls[i]" alt="@Model.Name サムネイル @(i + 1)" loading="lazy" width="100" height="100" />
+                    </button>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="product-detail__info">
+        <nav class="product-detail__breadcrumb">
+            <a asp-controller="Collections" asp-action="Index">コレクション</a>
+            <span> / </span>
+            <a asp-controller="Collections" asp-action="Index" asp-route-categoryId="">@Model.CategoryName</a>
+        </nav>
+
+        <h1 class="product-detail__name">@Model.Name</h1>
+        <p class="product-detail__price">@Model.Price.ToString("C2")</p>
+
+        @if (!Model.InStock)
+        {
+            <span class="status-pill status-pill--declined product-detail__stock-badge">在庫切れ</span>
+        }
+
+        <ul class="product-detail__features">
+            @if (!string.IsNullOrEmpty(Model.Material))
+            {
+                <li><strong>素材：</strong> @Model.Material</li>
+            }
+            @if (!string.IsNullOrEmpty(Model.Color))
+            {
+                <li><strong>色：</strong> @Model.Color</li>
+            }
+            @if (!string.IsNullOrEmpty(Model.Dimensions))
+            {
+                <li><strong>寸法：</strong> @Model.Dimensions</li>
+            }
+            @if (Model.Weight.HasValue)
+            {
+                <li><strong>重量：</strong> @Model.Weight.Value.ToString("F1") kg</li>
+            }
+        </ul>
+
+        @if (Model.InStock && (User.Identity?.IsAuthenticated != true || !User.IsInRole("Admin")))
+        {
+            <form asp-controller="Cart" asp-action="Add" method="post" class="product-detail__add-form">
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <input type="hidden" name="name" value="@Model.Name" />
+                <input type="hidden" name="price" value="@Model.Price" />
+                <input type="hidden" name="imageUrl" value="@Model.ImageUrls.FirstOrDefault()" />
+                <label class="product-detail__qty-label">
+                    数量：
+                    <input type="number" name="quantity" value="1" min="1" class="product-detail__qty-input" />
+                </label>
+                <button type="submit" class="btn btn-primary product-detail__add-to-cart">カートに入れる</button>
+            </form>
+        }
+    </div>
+
+    <div class="product-detail__description">
+        <h2 class="section-heading">商品説明</h2>
+        <p class="product-detail__description-text">@Model.Description</p>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.product-detail__thumb').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document.getElementById('main-product-image').src = this.dataset.image;
+                document.querySelectorAll('.product-detail__thumb').forEach(t => t.classList.remove('product-detail__thumb--active'));
+                this.classList.add('product-detail__thumb--active');
+            });
+        });
+    </script>
+}
